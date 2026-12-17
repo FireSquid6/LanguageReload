@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.input.KeyEvent;
@@ -59,8 +60,8 @@ public class LanguageEntry extends LanguageList.Entry {
     }
 
     protected Button addButton(int width, int height, WidgetSprites textures, Button.OnPress action) {
-        var button = new LanguageEntryButton(width, height, textures, action);
-        button.visible = false;
+        var button = new ImageButton(0, 0, width, height, textures, action);
+        button.setVisible(false);
         buttons.add(button);
         return button;
     }
@@ -111,7 +112,7 @@ public class LanguageEntry extends LanguageList.Entry {
     }
 
     @Override
-    public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+    public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
         var x = this.getX();
         var y = this.getY();
         if (hovered || isFocused()) {
@@ -119,15 +120,15 @@ public class LanguageEntry extends LanguageList.Entry {
             var y1 = y + 1;
             var x2 = parentList.getHoveredSelectionRight() - 1;
             var y2 = y + this.getHeight() - 1;
-            graphics.fill(x1, y1, x2, y2, (hovered || isFocused()) ? 0xA0909090 : 0x50909090);
-            buttons.forEach(button -> button.visible = false);
+            graphics.fill(x1, y1, x2, y2, 0xA0909090);
+            buttons.forEach(button -> button.setVisible(false));
             extractButtons((button, buttonX, buttonY) -> {
                 button.setX(buttonX);
                 button.setY(buttonY);
-                button.visible = true;
-                button.extractRenderState(graphics, mouseX, mouseY, a);
+                button.setVisible(true);
+                button.extractRenderState(graphics);
             }, x, y);
-            if ((hovered || isFocused()) && isDefault()) {
+            if (isDefault()) {
                 extractDefaultLanguageTooltip(graphics, x, y);
             }
         }
